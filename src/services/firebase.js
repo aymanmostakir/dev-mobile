@@ -28,7 +28,7 @@ async function request(url, options, missing = false) {
     if (
       missing &&
       response.status === 404 &&
-      data.error?.message?.includes("document")
+      data.error?.message?.toLowerCase().includes("document")
     )
       return null;
     if (!response.ok) {
