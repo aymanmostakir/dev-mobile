@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Text } from "react-native";
 import { Catalog, Categories, Product, Stock } from "../screens/Catalog";
-import Scanner from "../screens/Scanner";
 import { Profile } from "../screens/Account";
 import Sale from "../screens/Sale";
 import History from "../screens/History";
@@ -59,7 +58,6 @@ export default function Navigation() {
         />
         <Stack.Screen name="Produit" component={Product} />
         <Stack.Screen name="Stock" component={Stock} />
-        <Stack.Screen name="Scanner" component={Scanner} />
         <Stack.Screen name="Historique" component={History} />
         <Stack.Screen name="Facture" component={Invoice} />
         <Stack.Screen name="Dépense" component={Expense} />

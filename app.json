@@ -2,18 +2,6 @@
   "expo": {
     "name": "StockPilot",
     "slug": "stockpilot",
-    "plugins": [
-      "expo-secure-store",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Scanner les codes-barres des produits",
-          "recordAudioAndroid": false,
-          "microphonePermission": false
-        }
-      ],
-      "expo-notifications",
-      "expo-sharing"
-    ]
+    "plugins": ["expo-secure-store", "expo-notifications", "expo-sharing"]
   }
 }

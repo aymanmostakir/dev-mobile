@@ -80,11 +80,7 @@ export function Catalog({ navigation }) {
               title="+ Produit"
               onPress={() => navigation.navigate("Produit")}
             />
-            <Btn
-              light
-              title="Scanner"
-              onPress={() => navigation.navigate("Scanner")}
-            />
+
             <Btn light title="Actualiser" onPress={refresh} />
           </View>
           <Field
@@ -183,7 +179,7 @@ export function Product({ route, navigation }) {
     () =>
       db.products.find((p) => p.id === route.params?.id) || {
         name: "",
-        barcode: route.params?.barcode || "",
+        barcode: "",
         category: "",
         quantity: "0",
         price: "",
@@ -191,10 +187,7 @@ export function Product({ route, navigation }) {
         min: "3",
       },
   );
-  React.useEffect(() => {
-    if (route.params?.scan)
-      set((f) => ({ ...f, barcode: route.params.scan.code }));
-  }, [route.params?.scan]);
+
   const field = (key, label, keyboardType = "default") => (
     <Field
       label={label}
@@ -207,11 +200,7 @@ export function Product({ route, navigation }) {
     <Page>
       {field("name", "Nom du produit")}
       {field("barcode", "Code-barres (facultatif)")}
-      <Btn
-        light
-        title="Lire avec la caméra"
-        onPress={() => navigation.navigate("Scanner", { editing: true })}
-      />
+
       <Text style={s.label}>Catégorie</Text>
       <Choices
         label="Sans catégorie"

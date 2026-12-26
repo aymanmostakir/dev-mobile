@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, View, Text, Modal } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Store } from "./src/context/Store";
-import { restore, logout, inventory } from "./src/services/firebase";
+import { restore, logout, inventory } from "./src/services/local";
 import { notify } from "./src/services/alerts";
 import { demo, empty } from "./src/utils/stock";
 import { Account } from "./src/screens/Account";
@@ -32,8 +32,8 @@ export default function App() {
   }
   async function open(user) {
     if (!user) return;
-    const { data, version } = await inventory(user);
-    set({ user, db: data || (user.demo ? demo : empty), version });
+    const data = await inventory(user);
+    set({ user, db: data || (user.demo ? demo : empty) });
   }
   function start() {
     run(
@@ -55,8 +55,8 @@ export default function App() {
     });
   }
   async function write(next, done) {
-    const result = await inventory(state.user, next, state.version);
-    set({ ...state, db: next, version: result.version });
+    await inventory(state.user, next);
+    set({ ...state, db: next });
     done?.();
     try {
       await notify(state.db, next);

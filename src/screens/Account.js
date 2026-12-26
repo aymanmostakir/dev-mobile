@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Text, View, Alert } from "react-native";
 import { Page, Btn, Field, s, green } from "../components/ui";
-import { configured, login } from "../services/firebase";
+import { login } from "../services/local";
 import { useStore } from "../context/Store";
 import { enableAlerts } from "../services/alerts";
 export function Account({ open, run }) {
@@ -23,41 +23,36 @@ export function Account({ open, run }) {
       <Text style={s.title}>
         {register ? "Créer un compte" : "Mon commerce"}
       </Text>
-      {configured ? (
-        <View style={s.card}>
-          <Field
-            label="Adresse e-mail"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <Field
-            label="Mot de passe"
-            placeholder="6 caractères minimum"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-          <Btn
-            title={register ? "Créer mon compte" : "Se connecter"}
-            onPress={() =>
-              run(async () =>
-                open(await login(email.trim(), password, register)),
-              )
-            }
-          />
-          <Btn
-            light
-            title={register ? "Déjà inscrit ? Se connecter" : "Créer un compte"}
-            onPress={() => toggle(!register)}
-          />
-        </View>
-      ) : (
-        <Text style={s.label}>
-          Les comptes nécessitent la configuration Firebase. La démo reste sur
-          ce téléphone et est accessible sans mot de passe.
-        </Text>
-      )}
+      <Text style={s.label}>
+        Comptes et données sur ce téléphone uniquement.
+      </Text>
+      <View style={s.card}>
+        <Field
+          label="Adresse e-mail"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <Field
+          label="Mot de passe"
+          placeholder="6 caractères minimum"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+        <Btn
+          title={register ? "Créer mon compte" : "Se connecter"}
+          onPress={() =>
+            run(async () => open(await login(email.trim(), password, register)))
+          }
+        />
+        <Btn
+          light
+          title={register ? "Déjà inscrit ? Se connecter" : "Créer un compte"}
+          onPress={() => toggle(!register)}
+        />
+      </View>
+
       <Btn
         light
         title="Ouvrir la démo locale"
