@@ -1,6 +1,6 @@
 # StockPilot
 
-Application mobile Expo en JavaScript pour petits commerces. Ce dépôt contient la partie comptes, catalogue et inventaire. Les ventes et la facturation restent à intégrer.
+Application mobile Expo en JavaScript pour petits commerces. Ce dépôt contient les comptes, le catalogue et l’inventaire, ainsi que les ventes, l’historique, les factures, les dépenses et le bilan. Le guide utilisateur est dans [docs/guide-utilisateur.md](docs/guide-utilisateur.md).
 
 ## Démarrage
 
@@ -26,6 +26,17 @@ EXPO_PUBLIC_FIREBASE_API_KEY=remplacer_par_apiKey
 - Pour ce petit catalogue, un document inventories/{uid} contient le champ inventory au format JSON. Garder le document sous 1 Mio. Chaque écriture vérifie la version lue. En cas de conflit, revenir à Produits, actualiser et recommencer.
 - Pour intégrer la vente, utiliser les identifiants des produits et appliquer les sorties avec move dans src/utils/stock.js avant une sauvegarde commune. Les prix sont en MAD.
 - Les alertes visuelles apparaissent dès que la quantité atteint le seuil. Les notifications locales sont facultatives et déclenchées par les modifications sur cet appareil.
+
+## Ventes, dépenses et bilan
+
+- src/utils/sales.js contient les règles métier sous forme de fonctions pures : panier, validation de vente, dépenses, périodes et bilan. Elles sont testées dans tests/sales.test.mjs.
+- La validation d’une vente applique move à chaque ligne sur une copie de l’inventaire. Si une ligne dépasse le stock, rien n’est modifié. Sinon, la vente et toutes les sorties sont enregistrées en une seule écriture Firestore.
+- Une vente contient id, number, date, total et lines. Chaque ligne fige productId, name, quantity, price et cost : la facture ne change pas si le catalogue change.
+- Une dépense contient id, label, amount, date et purchase. Les achats de marchandises (purchase) ne sont pas déduits du résultat, car leur coût est déjà compté dans le coût des articles vendus.
+- Résultat estimé = ventes − coût des articles vendus − dépenses hors achats. Le coût d’achat unitaire (cost) est un champ facultatif de la fiche produit.
+- src/services/pdf.js génère la facture et le rapport en HTML, puis les convertit en PDF avec expo-print et les partage avec expo-sharing.
+- Les inventaires existants sans sales ni expenses restent compatibles : ces listes sont considérées comme vides.
+- Limite connue : les ventes sont stockées dans le document de l’inventaire (1 Mio maximum, soit plusieurs milliers de ventes).
 
 ## Vérifications
 
