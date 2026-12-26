@@ -1,4 +1,11 @@
-export const empty = { name: "", categories: [], products: [], alerts: false };
+export const empty = {
+  name: "",
+  categories: [],
+  products: [],
+  alerts: false,
+  sales: [],
+  expenses: [],
+};
 export const demo = {
   ...empty,
   name: "Épicerie Atlas",
@@ -10,6 +17,7 @@ export const demo = {
       category: "Épicerie",
       barcode: "",
       price: 24,
+      cost: 18,
       quantity: 12,
       min: 4,
     },
@@ -19,7 +27,8 @@ export const demo = {
       category: "Boissons",
       barcode: "",
       price: 6,
-      quantity: 3,
+      cost: 4,
+      quantity: 8,
       min: 5,
     },
     {
@@ -28,6 +37,7 @@ export const demo = {
       category: "Épicerie",
       barcode: "",
       price: 35,
+      cost: 28,
       quantity: 0,
       min: 3,
     },
@@ -45,10 +55,16 @@ function integer(value) {
 export function saveProduct(db, input) {
   const name = input.name.trim(),
     barcode = input.barcode.trim(),
-    price = String(input.price).trim().replace(",", ".");
+    price = String(input.price).trim().replace(",", "."),
+    cost = String(input.cost ?? "")
+      .trim()
+      .replace(",", ".");
   if (!name) throw Error("Le nom du produit est obligatoire.");
   if (!/^\d{1,9}(\.\d{1,2})?$/.test(price))
     throw Error("Prix invalide. Exemple : 12,50");
+  // Coût d'achat facultatif, utilisé pour la marge du bilan.
+  if (cost && !/^\d{1,9}(\.\d{1,2})?$/.test(cost))
+    throw Error("Coût d’achat invalide. Exemple : 4,50");
   if (
     barcode &&
     db.products.some((p) => p.id !== input.id && p.barcode === barcode)
@@ -62,6 +78,7 @@ export function saveProduct(db, input) {
     name,
     barcode,
     price: Number(price),
+    cost: cost ? Number(cost) : 0,
     quantity: integer(input.quantity),
     min: integer(input.min),
   };

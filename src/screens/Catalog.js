@@ -187,6 +187,7 @@ export function Product({ route, navigation }) {
         category: "",
         quantity: "0",
         price: "",
+        cost: "",
         min: "3",
       },
   );
@@ -198,7 +199,7 @@ export function Product({ route, navigation }) {
     <Field
       label={label}
       keyboardType={keyboardType}
-      value={String(form[key])}
+      value={String(form[key] ?? "")}
       onChangeText={(v) => set({ ...form, [key]: v })}
     />
   );
@@ -219,6 +220,7 @@ export function Product({ route, navigation }) {
         change={(category) => set({ ...form, category })}
       />
       {field("price", "Prix de vente (MAD)", "decimal-pad")}
+      {field("cost", "Coût d’achat unitaire (MAD, facultatif)", "decimal-pad")}
       {field("quantity", "Quantité en stock", "number-pad")}
       {field("min", "Seuil d’alerte", "number-pad")}
       <Btn
