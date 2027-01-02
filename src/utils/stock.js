@@ -94,7 +94,7 @@ export function move(db, p, value, sign) {
   if (p.quantity + n * sign < 0) throw Error("Stock insuffisant.");
   return saveProduct(db, { ...p, quantity: p.quantity + n * sign });
 }
-export function category(db, old, value) {
+export function category(db, old, value, photo) {
   const name = value?.trim();
   if (value !== null && !name) throw Error("Nom obligatoire.");
   if (
@@ -106,6 +106,12 @@ export function category(db, old, value) {
     throw Error("Cette catégorie existe déjà.");
   return {
     ...db,
+    categoryPhotos: Object.fromEntries([
+      ...Object.entries(db.categoryPhotos || {}).filter(([key]) => key !== old),
+      ...(name && (photo === undefined ? db.categoryPhotos?.[old] : photo)
+        ? [[name, photo === undefined ? db.categoryPhotos[old] : photo]]
+        : []),
+    ]),
     categories: [
       ...db.categories.filter((c) => c !== old),
       ...(name ? [name] : []),

@@ -5,6 +5,11 @@ service cloud.firestore {
       function owner() {
         return request.auth != null && request.auth.uid == uid;
       }
+      match /photos/{id} {
+        allow get, delete: if owner();
+        allow create: if owner() && request.resource.data.keys().hasOnly(['jpeg'])
+          && request.resource.data.jpeg is string && request.resource.data.jpeg.size() < 700000;
+      }
       allow get: if owner();
       allow create, update: if owner()
         && request.resource.data.keys().hasOnly(['inventory'])

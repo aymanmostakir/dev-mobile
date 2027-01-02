@@ -4,6 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Store } from "./src/context/Store";
 import { restore, logout, inventory } from "./src/services/backend";
+import { preparePhotos, cleanPhotos } from "./src/services/photos";
 import { notify } from "./src/services/alerts";
 import { demo, empty } from "./src/utils/stock";
 import { Account } from "./src/screens/Account";
@@ -58,7 +59,9 @@ export default function App() {
     });
   }
   async function write(next, done) {
+    next = await preparePhotos(state.user, next);
     const { version } = await inventory(state.user, next, state.version);
+    cleanPhotos(state.user, state.db, next);
     set({ ...state, version, db: next });
     done?.();
     try {

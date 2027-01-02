@@ -44,3 +44,8 @@ Lancer `npm test` pour les règles métier et les comptes locaux et les échange
 
 Sur téléphone, vérifier manuellement le passage du seuil à la rupture après activation des notifications. Vérifier la persistance après redémarrage, la déconnexion, l’isolation de deux comptes locaux et le comportement hors réseau.
 
+## Photos des produits et catégories
+
+Dans Produits, choisir **+ Produit** et **Choisir une image**. Une nouvelle catégorie peut être créée dans le formulaire et sera enregistrée en même temps que le produit. Dans Catégories, utiliser Modifier pour remplacer ou retirer une image. Sans photo personnelle, le produit reprend celle de sa catégorie.
+
+Les vignettes JPEG sont enregistrées séparément par compte dans AsyncStorage ou dans Firestore sous inventories/{uid}/photos/{id}. Publier les règles mises à jour avant de tester en ligne. Les photos ne sont pas intégrées aux factures.

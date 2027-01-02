@@ -1,3 +1,4 @@
+import { PhotoField, Thumb } from "../components/PhotoField";
 import Feather from "@expo/vector-icons/Feather";
 import React, { useState } from "react";
 import { Text, View, FlatList, Pressable, Alert } from "react-native";
@@ -147,15 +148,7 @@ export function Catalog({ navigation }) {
           onPress={() => navigation.navigate("Stock", { id: p.id })}
         >
           <View style={s.row}>
-            <View
-              style={{
-                backgroundColor: "#e9f5f0",
-                padding: 11,
-                borderRadius: 13,
-              }}
-            >
-              <Feather name="package" color={green} size={20} />
-            </View>
+            <Thumb id={p.photo || db.categoryPhotos?.[p.category]} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={s.strong}>{p.name}</Text>
               <Text style={[s.label, { fontSize: 12 }]}>
@@ -178,7 +171,9 @@ export function Categories() {
   const { db, save } = useStore();
   const [old, edit] = useState(""),
     [name, set] = useState("");
+  const [photo, setPhoto] = useState(null);
   function reset() {
+    setPhoto(null);
     edit("");
     set("");
   }
@@ -189,27 +184,39 @@ export function Categories() {
         label="CLASSEMENT"
         title={db.categories.length + " catégories"}
       />
+      <PhotoField value={photo} onChange={setPhoto} />
       <Field
-        label={old ? "Renommer " + old : "Nouvelle catégorie"}
+        label={old ? "Modifier " + old : "Nouvelle catégorie"}
         value={name}
         onChangeText={set}
       />
       <Btn
         title={old ? "Enregistrer" : "Ajouter"}
-        onPress={() => validate(() => save(category(db, old, name), reset))}
+        onPress={() =>
+          validate(() => save(category(db, old, name, photo), reset))
+        }
       />
       {!!old && <Btn light title="Annuler" onPress={reset} />}
       {db.categories.map((c) => (
         <View key={c} style={s.card}>
-          <Text style={s.strong}>
-            {c} · {db.products.filter((p) => p.category === c).length}
-          </Text>
+          <View style={s.row}>
+            <Thumb id={db.categoryPhotos?.[c]} icon="grid" />
+            <Text style={[s.strong, { flex: 1 }]}>
+              {c} · {db.products.filter((p) => p.category === c).length}{" "}
+              produits
+            </Text>
+          </View>
           <View style={s.row}>
             <Btn
               light
-              title="Renommer"
+              title="Modifier"
               onPress={() => {
                 edit(c);
+                setPhoto(
+                  Object.hasOwn(db.categoryPhotos || {}, c)
+                    ? db.categoryPhotos[c]
+                    : null,
+                );
                 set(c);
               }}
             />
@@ -245,6 +252,16 @@ export function Product({ route, navigation }) {
       },
   );
 
+  const [adding, show] = useState(false);
+  const [newCategory, setCategory] = useState("");
+  const [cover, setCover] = useState(null);
+  function submit() {
+    validate(() => {
+      const base = adding ? category(db, "", newCategory, cover) : db;
+      const product = adding ? { ...form, category: newCategory.trim() } : form;
+      save(saveProduct(base, product), () => navigation.goBack());
+    });
+  }
   const field = (key, label, keyboardType = "default") => (
     <Field
       label={label}
@@ -255,26 +272,45 @@ export function Product({ route, navigation }) {
   );
   return (
     <Page>
+      <PhotoField
+        value={form.photo}
+        onChange={(photo) => set((f) => ({ ...f, photo }))}
+      />
       {field("name", "Nom du produit")}
       {field("barcode", "Code-barres (facultatif)")}
 
       <Text style={s.label}>Catégorie</Text>
-      <Choices
-        label="Sans catégorie"
-        items={db.categories}
-        value={form.category}
-        change={(category) => set({ ...form, category })}
+      {!adding && (
+        <Choices
+          label="Sans catégorie"
+          items={db.categories}
+          value={form.category}
+          change={(category) => set({ ...form, category })}
+        />
+      )}
+      <Btn
+        light
+        title={
+          adding ? "Choisir une catégorie existante" : "+ Nouvelle catégorie"
+        }
+        onPress={() => show(!adding)}
       />
+      {adding && (
+        <View style={s.card}>
+          <Field
+            label="Nom de la nouvelle catégorie"
+            value={newCategory}
+            onChangeText={setCategory}
+          />
+          <PhotoField value={cover} onChange={setCover} />
+          <Text style={s.label}>La catégorie sera créée avec le produit.</Text>
+        </View>
+      )}
       {field("price", "Prix de vente (MAD)", "decimal-pad")}
       {field("cost", "Coût d’achat unitaire (MAD, facultatif)", "decimal-pad")}
       {field("quantity", "Quantité en stock", "number-pad")}
       {field("min", "Seuil d’alerte", "number-pad")}
-      <Btn
-        title="Enregistrer"
-        onPress={() =>
-          validate(() => save(saveProduct(db, form), () => navigation.goBack()))
-        }
-      />
+      <Btn title="Enregistrer" onPress={submit} />
     </Page>
   );
 }
@@ -292,6 +328,7 @@ export function Stock({ route, navigation }) {
     validate(() => save(move(db, p, amount, sign), () => set("1")));
   return (
     <Page>
+      <Thumb size={140} id={p.photo || db.categoryPhotos?.[p.category]} />
       <Text style={s.title}>{p.name}</Text>
       <Text style={s.label}>
         {p.category || "Sans catégorie"} · {p.price.toFixed(2)} MAD

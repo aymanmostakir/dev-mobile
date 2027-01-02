@@ -30,3 +30,13 @@ test("renommer et retirer une catégorie conserve ses produits", () => {
   assert.equal(next.products.length, 3);
   assert.equal(next.products[0].category, "");
 });
+test("photo de catégorie conservée au renommage puis retirée à la suppression", () => {
+  const db = category(demo, "", "Fruits", "cover");
+  const next = category(db, "Fruits", "Fruits frais");
+  assert.deepEqual(next.categoryPhotos, { "Fruits frais": "cover" });
+  assert.deepEqual(category(next, "Fruits frais", null).categoryPhotos, {});
+});
+test("la photo du produit suit les mouvements de stock", () => {
+  const db = saveProduct(demo, { ...p, photo: "photo1" });
+  assert.equal(move(db, db.products[0], 1, -1).products[0].photo, "photo1");
+});

@@ -106,7 +106,7 @@ export async function restore() {
   });
 }
 
-export async function inventory(user, next, version) {
+async function documentPath(user) {
   if (!configured || !user.uid || !user.token)
     throw Error("Session Firebase indisponible.");
   if (Date.now() > user.expires) {
@@ -120,6 +120,24 @@ export async function inventory(user, next, version) {
     project +
     "/databases/(default)/documents/inventories/" +
     user.uid;
+  return path;
+}
+export async function cloudPhoto(user, id, value) {
+  const url = (await documentPath(user)) + "/photos/" + id;
+  const doc = await request(url, {
+    method: value === null ? "DELETE" : value ? "PATCH" : "GET",
+    headers: {
+      Authorization: "Bearer " + user.token,
+      "Content-Type": "application/json",
+    },
+    body: value
+      ? JSON.stringify({ fields: { jpeg: { stringValue: value } } })
+      : undefined,
+  });
+  return doc.fields?.jpeg.stringValue;
+}
+export async function inventory(user, next, version) {
+  const path = await documentPath(user);
   const condition = version
     ? "updateTime=" + encodeURIComponent(version)
     : "exists=false";

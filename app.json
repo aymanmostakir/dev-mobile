@@ -6,7 +6,15 @@
       "expo-secure-store",
       "expo-notifications",
       "expo-sharing",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "photosPermission": "Choisir une illustration de votre catalogue."
+        }
+      ]
     ]
   }
 }

@@ -1,3 +1,4 @@
+import { Thumb } from "../components/PhotoField";
 // Écran Ventes : choisir des produits, modifier les quantités, valider la vente.
 import React, { useState } from "react";
 import { Text, View, FlatList, Pressable, Alert } from "react-native";
@@ -127,6 +128,7 @@ export default function Sale({ navigation }) {
           onPress={() => change(p, 1)}
         >
           <View style={s.row}>
+            <Thumb id={p.photo || db.categoryPhotos?.[p.category]} />
             <Text style={[s.strong, { flex: 1 }]}>{p.name}</Text>
             <Badge product={p} />
           </View>
