@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, View, Text, Modal } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Store } from "./src/context/Store";
-import { restore, logout, inventory } from "./src/services/local";
+import { restore, logout, inventory } from "./src/services/backend";
 import { notify } from "./src/services/alerts";
 import { demo, empty } from "./src/utils/stock";
 import { Account } from "./src/screens/Account";
@@ -30,10 +30,13 @@ export default function App() {
       setBusy(false);
     }
   }
-  async function open(user) {
+  async function open(user, signingIn = false) {
     if (!user) return;
-    const data = await inventory(user);
-    set({ user, db: data || (user.demo ? demo : empty) });
+    const { data, version } = await inventory(user).catch(async (error) => {
+      if (signingIn && user.online) await logout();
+      throw error;
+    });
+    set({ user, version, db: data || (user.demo ? demo : empty) });
   }
   function start() {
     run(
@@ -55,8 +58,8 @@ export default function App() {
     });
   }
   async function write(next, done) {
-    await inventory(state.user, next);
-    set({ ...state, db: next });
+    const { version } = await inventory(state.user, next, state.version);
+    set({ ...state, version, db: next });
     done?.();
     try {
       await notify(state.db, next);
@@ -92,7 +95,7 @@ export default function App() {
                 <Btn light title="Oublier la session" onPress={exit} />
               </View>
             ) : (
-              <Account run={run} open={open} />
+              <Account run={run} open={(user) => open(user, true)} />
             )}
           </SafeAreaView>
         )}

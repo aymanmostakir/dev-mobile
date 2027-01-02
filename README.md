@@ -6,6 +6,16 @@ Application mobile Expo en JavaScript pour petits commerces. Ce dépôt contient
 
 Avec Node 24 et npm, exécuter `npm ci`, puis `npm start`. Utiliser un client Expo compatible SDK 58 sur Android ou iOS. Ouvrir la démo locale pour manipuler trois articles sans compte. Les modifications de la démo persistent sur cet appareil dans AsyncStorage. Toute personne ayant accès au téléphone peut ouvrir la démo. Utiliser uniquement des données fictives.
 
+## Backend Firebase et API REST
+
+1. Dans la console Firebase, activer Authentication avec e-mail et mot de passe. Créer la base Firestore par défaut et enregistrer une application Web.
+2. Copier `.env.example` dans `.env` et remplir les deux variables avec les valeurs Web `projectId` et `apiKey`. Elles sont visibles dans le client Expo. Ne jamais y placer de clé privée ou de compte de service.
+3. Publier les règles de `firestore.rules` dans la console Firestore du projet dédié. Pour une base partagée, intégrer seulement le bloc inventories après vérification des règles existantes.
+4. Relancer `npx expo start --go -c`. Si une session locale est ouverte, se déconnecter dans Profil. Choisir Firebase et créer un compte en ligne. Les anciens comptes restent accessibles avec « Sur cet appareil ». Aucun transfert automatique.
+5. Vérifier sur deux appareils utilisant le même compte. Modifier un article sur le premier, puis toucher la flèche circulaire sur le deuxième. Une écriture sur une version obsolète doit être refusée. Actualiser avant de réessayer.
+
+Les appels REST utilisent fetch avec Firebase Authentication et Secure Token. Le jeton de renouvellement reste dans SecureStore. Firestore reçoit le catalogue, les ventes, les dépenses et le profil dans le champ JSON inventory du document inventories/{uid}. Ce choix convient à un petit commerce et reste limité à 1 Mio par document. Chaque vente et sa déduction de stock sont enregistrées dans la même écriture conditionnelle. Le mode en ligne nécessite Internet et recharge les données à la connexion et à l’actualisation manuelle.
+
 ## Comptes locaux
 
 Créer un compte sur le téléphone. Chaque compte possède son propre stock. Les données ne sont pas synchronisées entre appareils. La démo reste séparée. Les codes-barres sont saisis au clavier.
@@ -30,7 +40,7 @@ Créer un compte sur le téléphone. Chaque compte possède son propre stock. Le
 
 ## Vérifications
 
-Lancer `npm test` pour les règles métier et les comptes locaux simulés. Lancer `npx expo export --platform all` pour vérifier la compilation des deux plateformes mobiles.
+Lancer `npm test` pour les règles métier et les comptes locaux et les échanges Firebase simulés. Lancer `npx expo export --platform all` pour vérifier la compilation des deux plateformes mobiles.
 
 Sur téléphone, vérifier manuellement le passage du seuil à la rupture après activation des notifications. Vérifier la persistance après redémarrage, la déconnexion, l’isolation de deux comptes locaux et le comportement hors réseau.
 

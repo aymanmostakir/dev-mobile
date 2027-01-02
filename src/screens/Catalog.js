@@ -1,8 +1,9 @@
+import Feather from "@expo/vector-icons/Feather";
 import React, { useState } from "react";
 import { Text, View, FlatList, Pressable, Alert } from "react-native";
 import { useStore } from "../context/Store";
 import { low, move, category, saveProduct } from "../utils/stock";
-import { s, Page, Btn, Field, red, green } from "../components/ui";
+import { s, Page, Btn, Field, red, green, Hero, Badge } from "../components/ui";
 function validate(fn) {
   try {
     fn();
@@ -52,36 +53,63 @@ export function Catalog({ navigation }) {
       contentContainerStyle={s.page}
       ListHeaderComponent={
         <View style={{ gap: 12 }}>
-          <View
-            style={[s.card, { backgroundColor: "#103c39", borderWidth: 0 }]}
+          <Hero
+            icon="box"
+            label={
+              user.online
+                ? "STOCK • FIREBASE"
+                : user.demo
+                  ? "STOCK • DÉMO"
+                  : "STOCK LOCAL"
+            }
+            title={db.name || "Mon inventaire"}
+            action={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Actualiser le stock"
+                onPress={refresh}
+                hitSlop={9}
+              >
+                <Feather name="refresh-cw" size={19} color="white" />
+              </Pressable>
+            }
           >
-            <Text style={{ color: "#a3efd1", fontWeight: "700" }}>
-              {user.demo ? "DÉMO LOCALE" : "STOCKPILOT"}
-            </Text>
-            <Text style={[s.title, { color: "white" }]}>
-              {db.name || "Mon stock"}
-            </Text>
-            <Text style={{ color: "white" }}>
-              {db.products.length} références ·{" "}
-              {db.products.filter((p) => !p.quantity).length} en rupture
-            </Text>
-            <Btn
-              light
-              title={
-                only
-                  ? "Afficher tout le stock"
-                  : "À réapprovisionner  ·  " + count
-              }
-              onPress={() => toggle(!only)}
-            />
-          </View>
+            <View style={s.row}>
+              {[
+                ["Références", db.products.length],
+                [
+                  "Stock faible",
+                  count - db.products.filter((p) => !p.quantity).length,
+                ],
+                ["Ruptures", db.products.filter((p) => !p.quantity).length],
+              ].map(([label, n], i) => (
+                <View key={label} style={{ flex: 1, gap: 3 }}>
+                  <Text
+                    style={{
+                      fontSize: 24,
+                      fontWeight: "800",
+                      color: ["white", "#ffe09a", "#ffb9aa"][i],
+                    }}
+                  >
+                    {n}
+                  </Text>
+                  <Text style={{ color: "#e2f3eb", fontSize: 12 }}>
+                    {label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Hero>
           <View style={s.row}>
             <Btn
               title="+ Produit"
               onPress={() => navigation.navigate("Produit")}
             />
-
-            <Btn light title="Actualiser" onPress={refresh} />
+            <Btn
+              light={!only}
+              title={only ? "Tout afficher" : "À commander · " + count}
+              onPress={() => toggle(!only)}
+            />
           </View>
           <Field
             label="Recherche"
@@ -98,7 +126,19 @@ export function Catalog({ navigation }) {
         </View>
       }
       ListEmptyComponent={
-        <Text style={s.label}>Aucun produit à afficher.</Text>
+        <View style={[s.card, { alignItems: "center" }]}>
+          <Feather name="inbox" size={28} color={green} />
+          <Text style={s.strong}>
+            {!db.products.length
+              ? "Votre catalogue est vide"
+              : "Aucun résultat"}
+          </Text>
+          <Text style={s.label}>
+            {!db.products.length
+              ? "Ajoutez un premier produit."
+              : "Modifiez la recherche ou les filtres."}
+          </Text>
+        </View>
       }
       renderItem={({ item: p }) => (
         <Pressable
@@ -107,16 +147,28 @@ export function Catalog({ navigation }) {
           onPress={() => navigation.navigate("Stock", { id: p.id })}
         >
           <View style={s.row}>
-            <Text style={[s.strong, { flex: 1 }]}>{p.name}</Text>
-            <Text style={{ fontWeight: "800", color: low(p) ? red : green }}>
-              {p.quantity
-                ? (low(p) ? "Faible · " : "En stock · ") + p.quantity
-                : "Rupture"}
-            </Text>
+            <View
+              style={{
+                backgroundColor: "#e9f5f0",
+                padding: 11,
+                borderRadius: 13,
+              }}
+            >
+              <Feather name="package" color={green} size={20} />
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={s.strong}>{p.name}</Text>
+              <Text style={[s.label, { fontSize: 12 }]}>
+                {p.category || "Sans catégorie"}
+              </Text>
+            </View>
+            <View style={{ alignItems: "flex-end", gap: 5 }}>
+              <Badge product={p} />
+              <Text style={s.label}>
+                {p.price.toFixed(2).replace(".", ",")} MAD
+              </Text>
+            </View>
           </View>
-          <Text style={s.label}>
-            {p.category || "Sans catégorie"} · {p.price.toFixed(2)} MAD
-          </Text>
         </Pressable>
       )}
     />
@@ -132,6 +184,11 @@ export function Categories() {
   }
   return (
     <Page>
+      <Hero
+        icon="grid"
+        label="CLASSEMENT"
+        title={db.categories.length + " catégories"}
+      />
       <Field
         label={old ? "Renommer " + old : "Nouvelle catégorie"}
         value={name}

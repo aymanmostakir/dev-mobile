@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Text, View, Pressable, Alert } from "react-native";
 import { useStore } from "../context/Store";
-import { s, Page, Btn, green, red } from "../components/ui";
+import { s, Page, Btn, green, red, Hero } from "../components/ui";
 import BarChart from "../components/BarChart";
 import { summary, periods, lastDays, money, day } from "../utils/sales";
 import { low } from "../utils/stock";
@@ -43,6 +43,15 @@ export default function Report({ navigation }) {
           />
         ))}
       </View>
+      <Hero
+        icon="trending-up"
+        label={"RÉSULTAT ESTIMÉ • " + periods[period].toUpperCase()}
+        title={money(r.result)}
+      >
+        <Text style={{ color: "#d7f8e8" }}>
+          {r.sales.length} ventes / {money(r.revenue)} de chiffre d’affaires
+        </Text>
+      </Hero>
       <View style={s.card}>
         <Line
           label={"Ventes (" + r.sales.length + ")"}
@@ -50,11 +59,6 @@ export default function Report({ navigation }) {
         />
         <Line label="Coût des articles vendus" value={"− " + money(r.cost)} />
         <Line label="Dépenses hors achats" value={"− " + money(r.charges)} />
-        <Line
-          label="Résultat estimé"
-          value={money(r.result)}
-          color={r.result < 0 ? red : green}
-        />
         <Line
           label="Achats de marchandises (non déduits)"
           value={money(r.purchases)}

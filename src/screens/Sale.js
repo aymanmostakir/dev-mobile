@@ -2,10 +2,9 @@
 import React, { useState } from "react";
 import { Text, View, FlatList, Pressable, Alert } from "react-native";
 import { useStore } from "../context/Store";
-import { s, Btn, Field, green, red } from "../components/ui";
+import { s, Btn, Field, Hero, Badge } from "../components/ui";
 import { cartLines, cartTotal, checkout, money } from "../utils/sales";
-import { low } from "../utils/stock";
-const orange = "#c77a12";
+
 export default function Sale({ navigation }) {
   const { db, save } = useStore();
   // Panier local : { idProduit: quantité }. Rien n'est enregistré avant la validation.
@@ -63,14 +62,22 @@ export default function Sale({ navigation }) {
       contentContainerStyle={s.page}
       ListHeaderComponent={
         <View style={{ gap: 12 }}>
-          <View style={s.row}>
-            <Text style={[s.title, { flex: 1 }]}>Panier</Text>
-            <Btn
-              light
-              title="Historique"
-              onPress={() => navigation.navigate("Historique")}
-            />
-          </View>
+          <Hero
+            icon="shopping-bag"
+            label={
+              "PANIER • " +
+              lines.reduce((n, l) => n + l.quantity, 0) +
+              " UNITÉS"
+            }
+            title={money(total)}
+            action={
+              <Btn
+                light
+                title="Historique"
+                onPress={() => navigation.navigate("Historique")}
+              />
+            }
+          />
           <View style={s.card}>
             {lines.length ? (
               lines.map(({ product: p, quantity }) => (
@@ -92,10 +99,6 @@ export default function Sale({ navigation }) {
                 Touchez un produit ci-dessous pour l’ajouter.
               </Text>
             )}
-            <View style={s.row}>
-              <Text style={[s.strong, { flex: 1 }]}>Total</Text>
-              <Text style={[s.title, { color: green }]}>{money(total)}</Text>
-            </View>
             <Btn
               title="Valider la vente"
               disabled={!lines.length}
@@ -125,14 +128,7 @@ export default function Sale({ navigation }) {
         >
           <View style={s.row}>
             <Text style={[s.strong, { flex: 1 }]}>{p.name}</Text>
-            <Text
-              style={{
-                fontWeight: "800",
-                color: !p.quantity ? red : low(p) ? orange : green,
-              }}
-            >
-              {p.quantity ? p.quantity + " en stock" : "Rupture"}
-            </Text>
+            <Badge product={p} />
           </View>
           <Text style={s.label}>
             {money(p.price)}

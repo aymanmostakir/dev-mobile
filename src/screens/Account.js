@@ -1,32 +1,46 @@
 import React, { useState } from "react";
 import { Text, View, Alert } from "react-native";
-import { Page, Btn, Field, s, green } from "../components/ui";
-import { login } from "../services/local";
+import { Page, Btn, Field, s, Hero } from "../components/ui";
+import { login, configured } from "../services/backend";
 import { useStore } from "../context/Store";
 import { enableAlerts } from "../services/alerts";
 export function Account({ open, run }) {
   const [register, toggle] = useState(false),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
+
+  const [online, setOnline] = useState(configured);
   return (
     <Page>
-      <Text
-        style={{
-          color: green,
-          fontWeight: "900",
-          letterSpacing: 3,
-          marginTop: 32,
-        }}
-      >
-        STOCKPILOT
-      </Text>
-      <Text style={s.title}>
-        {register ? "Créer un compte" : "Mon commerce"}
-      </Text>
-      <Text style={s.label}>
-        Comptes et données sur ce téléphone uniquement.
-      </Text>
-      <View style={s.card}>
+      <Hero icon="box" label="STOCKPILOT" title="Mon commerce">
+        <Text style={{ color: "#d6eee8", fontSize: 15, lineHeight: 22 }}>
+          Suivez vos stocks, encaissez vos ventes et consultez votre bilan.
+        </Text>
+      </Hero>
+      <View style={[s.card, { gap: 16 }]}>
+        <Text style={s.title}>
+          {register ? "Créer un compte" : "Connexion"}
+        </Text>
+        {configured && (
+          <View style={s.row}>
+            {[true, false].map((v) => (
+              <Btn
+                key={String(v)}
+                title={v ? "Firebase" : "Sur cet appareil"}
+                light={v !== online}
+                onPress={() => {
+                  setOnline(v);
+                  setPassword("");
+                }}
+              />
+            ))}
+          </View>
+        )}
+        <Text style={s.label}>
+          {online
+            ? "Données en ligne • Connexion Internet requise"
+            : "Compte local • Données sur cet appareil uniquement"}
+        </Text>
         <Field
           label="Adresse e-mail"
           keyboardType="email-address"
@@ -43,7 +57,9 @@ export function Account({ open, run }) {
         <Btn
           title={register ? "Créer mon compte" : "Se connecter"}
           onPress={() =>
-            run(async () => open(await login(email.trim(), password, register)))
+            run(async () =>
+              open(await login(email.trim(), password, register, online)),
+            )
           }
         />
         <Btn
@@ -66,7 +82,13 @@ export function Profile() {
   const [name, set] = useState(db.name);
   return (
     <Page>
-      <Text style={s.title}>{user.email || "Démo locale"}</Text>
+      <Hero
+        icon="user"
+        label={user.online ? "FIREBASE" : user.demo ? "DÉMO" : "COMPTE LOCAL"}
+        title={db.name || "Mon commerce"}
+      >
+        <Text style={{ color: "white" }}>{user.email || "Démonstration"}</Text>
+      </Hero>
       <Field label="Nom du commerce" value={name} onChangeText={set} />
       <Btn
         title="Enregistrer le profil"
